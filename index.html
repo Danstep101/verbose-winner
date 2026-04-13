@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Николай Гоголь | Творческий проект</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap');
+
+        :root {
+            --bg: #071513;
+            --text: #f0e8e0;
+            --accent: #a32236;
+            --secondary: #0f3d36;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; /* Убираем стандартный курсор */ }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 1.35rem;
+            overflow-x: hidden;
+            background-color: var(--bg);
+        }
+
+        /* Эффект кинопленочного шума */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Кастомный курсор */
+        .custom-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 20px; height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+        .hover-target:hover ~ .custom-cursor {
+            width: 60px; height: 60px;
+        }
+
+        .nav {
+            position: fixed;
+            top: 40px; right: 50px;
+            z-index: 100;
+            background: rgba(7, 21, 19, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 15px 35px;
+            border-radius: 50px;
+            display: flex; gap: 35px;
+            font-size: 1.15rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav a {
+            color: var(--text); text-decoration: none; transition: color 0.3s;
+        }
+        .nav a:hover { color: var(--accent); }
+
+        header {
+            height: 100vh; min-height: 720px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: -10%; left: -10%; width: 120%; height: 120%;
+            background: linear-gradient(rgba(7,21,19,0.8), rgba(7,21,19,0.95)),
+                        url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbCZZ8CDW4CvPL5iPP0MyfLEJtT5Z8rQaHCw&s') center/cover no-repeat;
+            z-index: 1;
+        }
+
+        .hero-content { position: relative; z-index: 2; max-width: 1100px; padding: 0 30px; }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 7.5rem; line-height: 1.05; font-weight: 700;
+            letter-spacing: -3px; color: var(--accent);
+            margin-bottom: 1.8rem;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .subtitle { font-size: 2.2rem; font-weight: 300; opacity: 0.9; }
+
+        section { padding: 180px 8%; max-width: 1300px; margin: 0 auto; }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem; margin-bottom: 3rem; color: var(--accent);
+        }
+
+        .content-block {
+            background: rgba(15, 61, 54, 0.4);
+            border-left: 1px solid var(--accent);
+            padding: 70px 80px; margin: 90px 0;
+            font-size: 1.5rem; font-weight: 300;
+            position: relative; overflow: hidden;
+        }
+
+        .content-block::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; width: 6px; height: 100%;
+            background: var(--accent);
+        }
+
+        img {
+            width: 100%; height: auto; border-radius: 4px;
+            margin: 50px 0; filter: grayscale(40%) contrast(110%);
+        }
+
+        /* Асимметричная сетка */
+        .works-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 60px; margin-top: 70px;
+        }
+
+        .works-grid .work-card:nth-child(even) { margin-top: 120px; }
+
+        .work-card {
+            background: #091a18; padding: 60px;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: border-color 0.4s;
+        }
+        .work-card:hover { border-color: rgba(163, 34, 54, 0.5); }
+
+        .work-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem; color: var(--text); margin-bottom: 20px;
+        }
+
+        .quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem; font-style: italic; line-height: 1.4;
+            border-left: 2px solid var(--accent);
+            padding-left: 50px; margin: 120px 0; opacity: 0.9;
+        }
+
+        .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+
+        .fact {
+            background: #091a18; padding: 45px;
+            border: 1px solid rgba(255,255,255,0.03);
+            font-weight: 300; transition: all 1s ease;
+        }
+
+        /* Пасхалка: эффект сгорания */
+        .burnable:hover { border-color: #ff4500; cursor: pointer; }
+        .burning {
+            color: #ff4500; filter: blur(4px); opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+        }
+
+        footer { text-align: center; padding: 100px 20px; background: #050d0c; font-size: 1.1rem; opacity: 0.6; }
+    </style>
+</head>
+<body class="hover-target">
+    <div class="noise"></div>
+    <div class="custom-cursor" id="cursor"></div>
+
+    <nav class="nav hover-target">
+        <a href="#bio">Жизнь</a>
+        <a href="#works">Произведения</a>
+        <a href="#quotes">Цитаты</a>
+        <a href="#facts">Факты</a>
+    </nav>
+
+    <header>
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content">
+            <h1 class="gsap-hero">Николай<br>Гоголь</h1>
+            <p class="subtitle gsap-hero">Мистик. Сатирик. Гений русской души</p>
+        </div>
+    </header>
+
+    <section id="bio">
+        <h2 class="gsap-title">Жизнь и путь</h2>
+        <div class="content-block gsap-fade">
+            <p>Николай Васильевич Гоголь (1809–1852) родился на Украине, в семье помещиков. Учился в Нежинской гимназии высших наук, затем переехал в Петербург, где начал литературную карьеру.</p>
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbCZZ8CDW4CvPL5iPP0MyfLEJtT5Z8rQaHCw&s" alt="Николай Гоголь" class="gsap-img hover-target">
+            <p>Его ранние сборники «Вечера на хуторе близ Диканьки» сразу принесли популярность благодаря яркому украинскому фольклору и юмору. Позже Гоголь создаёт острую социальную сатиру и глубокую мистику.</p>
+        </div>
+    </section>
+
+    <section id="works" style="background: #050d0c;">
+        <h2 class="gsap-title">Главные произведения</h2>
+        <div class="works-grid">
+            <div class="work-card gsap-card hover-target">
+                <h3>Ревизор (1836)</h3>
+                <p>Беспощадная комедия о чиновниках и человеческой глупости. Фраза «Чему смеётесь? Над собою смеётесь!» стала крылатой.</p>
+            </div>
+            <div class="work-card gsap-card hover-target">
+                <h3>Мёртвые души (1842)</h3>
+                <p>Поэма о России. Афера Чичикова с покупкой «мёртвых душ» — ярчайшая сатира на крепостническую Россию.</p>
+            </div>
+            <div class="work-card gsap-card hover-target">
+                <h3>Шинель (1842)</h3>
+                <p>Трагедия «маленького человека». Именно отсюда начинается гуманистическая линия в русской литературе XIX века.</p>
+            </div>
+            <div class="work-card gsap-card hover-target">
+                <h3>Вий (1835)</h3>
+                <p>Одна из самых страшных повестей русской литературы. Мистика, демоны и народные ужасы.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="quotes">
+        <h2 class="gsap-title">Цитаты</h2>
+        <div class="quote gsap-quote">«Чему смеётесь? Над собою смеётесь!»</div>
+        <div class="quote gsap-quote">«Русь! Русь! Вижу тебя, из моего чудного, прекрасного далёка тебя вижу…»</div>
+    </section>
+
+    <section id="facts" style="background: #050d0c;">
+        <h2 class="gsap-title">Скрытые факты</h2>
+        <div class="facts">
+            <div class="fact hover-target burnable" id="burn-fact" title="Нажми на меня">
+                <p><strong>[КЛИКНИ]</strong> Гоголь собственноручно сжёг второй том «Мёртвых душ» за 9 дней до смерти.</p>
+            </div>
+            <div class="fact gsap-fade">
+                <p>Он сильно боялся быть похороненным заживо и завещал не хоронить его до появления признаков разложения.</p>
+            </div>
+            <div class="fact gsap-fade">
+                <p>Его творчество оказало огромное влияние на мировую литературу, включая Франца Кафку.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>Творческий проект</footer>
+
+    <script>
+        // Логика кастомного курсора
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Интерактив (пасхалка со сгоранием)
+        document.getElementById('burn-fact').addEventListener('click', function() {
+            this.classList.add('burning');
+            setTimeout(() => { this.style.display = 'none'; }, 1000);
+        });
+
+        // Регистрация плагина ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Анимация при загрузке (Hero секция)
+        gsap.from(".gsap-hero", {
+            y: 100, opacity: 0, duration: 1.5, stagger: 0.2, ease: "power4.out", delay: 0.2
+        });
+
+        // Параллакс фона в шапке
+        gsap.to("#hero-bg", {
+            yPercent: 30, ease: "none",
+            scrollTrigger: { trigger: "header", start: "top top", end: "bottom top", scrub: true }
+        });
+
+        // Анимация заголовков
+        gsap.utils.toArray('.gsap-title').forEach(title => {
+            gsap.from(title, {
+                scrollTrigger: { trigger: title, start: "top 85%" },
+                y: 50, opacity: 0, duration: 1, ease: "power3.out"
+            });
+        });
+
+        // Анимация появления контента
+        gsap.utils.toArray('.gsap-fade').forEach(elem => {
+            gsap.from(elem, {
+                scrollTrigger: { trigger: elem, start: "top 85%" },
+                y: 40, opacity: 0, duration: 1.2, ease: "power2.out"
+            });
+        });
+
+        // Карточки произведений (эффект лесенки)
+        gsap.from(".gsap-card", {
+            scrollTrigger: { trigger: ".works-grid", start: "top 70%" },
+            y: 80, opacity: 0, duration: 1, stagger: 0.2, ease: "power3.out"
+        });
+
+        // Цитаты
+        gsap.utils.toArray('.gsap-quote').forEach(quote => {
+            gsap.from(quote, {
+                scrollTrigger: { trigger: quote, start: "top 80%" },
+                x: -50, opacity: 0, duration: 1, ease: "power2.out"
+            });
+        });
+
+        // Плавный скролл по якорям
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
